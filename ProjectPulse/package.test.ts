@@ -42,18 +42,25 @@ describe('package.json overrides', () => {
 });
 
 describe('package-lock.json Vite resolution', () => {
+    // The patched-version pin is a security regression guard: the lockfile must resolve Vite to
+    // a release outside every published advisory range. Vite 7.3.6 was the patched release for
+    // the advisories fixed in September 2026, and 8.3.0–8.3.6 later reintroduced exposure via
+    // GHSA-p4f5-76q4-ffq7 (critical, network-exposed dev-server RCE, first patched in 8.3.7).
+    // 8.4.4 is the current patched release. When Dependabot bumps Vite again, update this pin to
+    // the newest release that is outside all advisory ranges, then verify with `npm audit`.
     const vitePackage = packageLock.packages['node_modules/vite'];
 
-    it('should lock Vite to the patched 7.3.6 release', () => {
+    it('should lock Vite to the patched 8.4.4 release', () => {
         expect(vitePackage).toBeDefined();
-        expect(vitePackage.version).toBe('7.3.6');
-        expect(vitePackage.resolved).toBe('https://registry.npmjs.org/vite/-/vite-7.3.6.tgz');
+        expect(vitePackage.version).toBe('8.4.4');
+        expect(vitePackage.resolved).toBe('https://registry.npmjs.org/vite/-/vite-8.4.4.tgz');
         expect(vitePackage.integrity).toMatch(/^sha512-[A-Za-z0-9+/]+={0,2}$/);
     });
 
     it('should retain Vite as a development-only transitive dependency', () => {
         expect(vitePackage.dev).toBe(true);
-        expect(vitePackage.dependencies.esbuild).toBe('^0.27.0 || ^0.28.0');
+        // Vite 8 ships the Rolldown bundler as a runtime dependency; esbuild is only a peer.
+        expect(vitePackage.dependencies.rolldown).toBeDefined();
         expect(packageLock.packages[''].devDependencies.vite).toBeUndefined();
     });
 
@@ -62,6 +69,6 @@ describe('package-lock.json Vite resolution', () => {
             .filter(([packagePath]) => packagePath === 'node_modules/vite' || packagePath.endsWith('/node_modules/vite'))
             .map(([, metadata]) => (metadata as { version: string }).version);
 
-        expect(viteInstallations).toEqual(['7.3.6']);
+        expect(viteInstallations).toEqual(['8.4.4']);
     });
 });
