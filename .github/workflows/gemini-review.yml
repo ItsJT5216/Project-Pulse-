@@ -63,4 +63,3 @@ jobs:
           include_comment_history: 'true'
           timeout: '600'
           language: 'English (US)'
-          include_comment_history: 'true'
