@@ -105,7 +105,7 @@ jobs:
 
       - name: Run AGP
         uses: sonatype/agp-action@v1
-          with:
+        with:
           create-pr: 'true'
           # Forward the dispatch inputs so a backend-triggered run targets the right mode.
           # A full/scheduled run sends mode=full; security-fix sends mode=security
